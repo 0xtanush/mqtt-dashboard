@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edge MQTT Control</title><link rel="stylesheet" href="css/app.css"></head>
+<body>
+<div class="app">
+<header><div class="brand"><b>E</b><div><strong>EDGE MQTT CONTROL</strong><small>LOCAL BROKER OPERATIONS CONSOLE</small></div></div>
+<div class="node"><i></i> LOCAL NODE <code>127.0.0.1:1883</code></div></header>
+<nav>
+<button class="active" data-view="overview">Overview</button><button data-view="broker">Broker Control</button>
+<button data-view="mqtt">MQTT Console</button><button data-view="security">Security</button>
+<button data-view="config">Configuration</button><button data-view="telemetry">Telemetry</button><button data-view="node">Edge Node</button>
+</nav>
+<main>
+<section class="view active" id="overview">
+<div class="head"><div><small>BROKER / OVERVIEW</small><h1>Operational state</h1><p>Control the broker and see the signals that matter operationally. Values are simulated until the Go API is connected.</p></div><span class="pill">● RUNNING</span></div>
+<div class="actions"><label>BROKER ACTIONS</label><button data-action="start">Start</button><button data-action="stop">Stop</button><button data-action="restart">Restart</button><button data-action="reload">Reload config</button><em>Windows service: mosquitto</em></div>
+<div class="cards six">
+<div><small>CONNECTED</small><b>24</b><span>clients</span></div><div><small>MSG / SEC</small><b>1,284</b><span>5m avg 1,173</span></div>
+<div><small>BYTES / SEC</small><b>52.4 KB</b><span>in + out</span></div><div><small>QUEUED</small><b>3</b><span>packets</span></div>
+<div><small>DROPPED</small><b>0</b><span>publishes</span></div><div><small>RETAINED</small><b>126</b><span>messages</span></div>
+</div>
+<div class="cols2">
+<article><header><div><small>LOAD</small><h2>Messages received</h2></div><code>1m / 5m / 15m</code></header>
+<div class="chart"><svg viewBox="0 0 800 250" preserveAspectRatio="none"><polyline points="0,195 45,180 90,184 135,160 180,170 225,120 270,132 315,102 360,120 405,84 450,96 495,72 540,92 585,55 630,68 675,38 720,52 760,28 800,42"/></svg></div>
+<div class="legend">received/sec <b>1,284</b> · 5m <b>1,173</b> · 15m <b>1,021</b></div></article>
+<article><header><div><small>BACKPRESSURE</small><h2>Outbound queue</h2></div><span class="tag">NORMAL</span></header>
+<strong class="big">3 <small>packets</small></strong><div class="bar"><i style="width:8%"></i></div>
+<p>Queued bytes <b>4.8 KB</b></p><p>Dropped publishes <b>0</b></p><p>Trend <b class="good">Stable</b></p>
+<div class="note">A rising outbound queue can indicate clients or the network cannot consume traffic fast enough.</div></article>
+</div>
+<div class="cols3">
+<article><header><div><small>CLIENTS</small><h2>Session state</h2></div></header><div class="mini"><b>24<small>connected</small></b><b>7<small>persistent</small></b><b>3<small>expired</small></b><b>31<small>total</small></b></div><footer>Peak simultaneous: <b>28</b></footer></article>
+<article><header><div><small>TRAFFIC</small><h2>Direction</h2></div></header><p>RX <b>31.8 KB/s</b></p><div class="meter"><i style="width:61%"></i></div><p>TX <b>20.6 KB/s</b></p><div class="meter"><i style="width:39%"></i></div><footer>Received <b>4.2M</b> · Sent <b>3.9M</b></footer></article>
+<article><header><div><small>SUBSCRIPTIONS</small><h2>Topic state</h2></div></header><div class="mini"><b>67<small>subscriptions</small></b><b>9<small>shared</small></b><b>126<small>retained</small></b><b>0<small>drops</small></b></div><footer>Message store: <b>18.4 MB</b></footer></article>
+</div>
+</section>
+
+<section class="view" id="broker"><div class="head"><div><small>BROKER / CONTROL</small><h1>Service control</h1><p>Direct operations exposed by <code>mosquitto-manager</code>.</p></div></div>
+<div class="cols2"><article><header><div><small>SERVICE</small><h2>mosquitto</h2></div><span class="pill">● RUNNING</span></header><div class="kv"><span>Windows Service</span><b>Automatic</b></div><div class="kv"><span>PID</span><b>18472</b></div><div class="kv"><span>Port</span><b>1883</b></div><div class="grid2"><button class="primary" data-action="start">Start</button><button data-action="stop">Stop</button><button data-action="restart">Restart</button><button data-action="reload">Reload</button></div></article>
+<article><header><div><small>DIAGNOSTICS</small><h2>Broker information</h2></div></header><div class="kv"><span>Version</span><b>2.x</b></div><div class="kv"><span>Config</span><b>C:\mosquitto\mosquitto.conf</b></div><div class="kv"><span>Uptime</span><b>3d 14h 22m</b></div></article></div>
+<article class="widepanel"><header><div><small>CONTROL LOG</small><h2>Recent operations</h2></div><button id="clear">Clear</button></header><div id="log" class="log"><div>09:31:04 <b>STATUS</b> Broker is running</div><div>09:27:18 <b>RELOAD</b> Configuration reload requested</div></div></article>
+</section>
+
+<section class="view" id="mqtt"><div class="head"><div><small>MQTT / CONSOLE</small><h1>Publish & inspect</h1><p>Practical test surface for devices, topics and payloads.</p></div></div>
+<div class="cols2"><article><header><div><small>PUBLISH</small><h2>Send message</h2></div></header><label>Topic<input id="topic" value="edge/test"></label><label>Payload<textarea id="payload">{"device":"esp32-01","temperature":25.4}</textarea></label><div class="grid2"><label>QoS<select><option>0</option><option>1</option><option>2</option></select></label><label>Retain<select><option>false</option><option>true</option></select></label></div><button class="primary wide" id="publish">Publish message</button><div id="pubout" class="result">Ready.</div></article>
+<article><header><div><small>SUBSCRIBE</small><h2>Topic stream</h2></div></header><label>Topic filter<input value="edge/#"></label><button id="sub">Start subscription</button><div class="stream"><div>09:31:20 <b>edge/device01/temperature</b><span>25.4</span></div><div>09:31:19 <b>edge/device02/status</b><span>online</span></div><div>09:31:17 <b>edge/device01/status</b><span>online</span></div></div></article></div>
+</section>
+
+<section class="view" id="security"><div class="head"><div><small>SECURITY</small><h1>Clients, roles & access</h1><p>Designed for Dynamic Security and password-file management.</p></div></div>
+<div class="cols3"><article><header><div><small>CLIENTS</small><h2>Identity</h2></div><button>Add</button></header><table><tr><th>CLIENT</th><th>STATE</th><th>ROLE</th></tr><tr><td>esp32-01</td><td>ONLINE</td><td>sensor</td></tr><tr><td>gateway-01</td><td>ONLINE</td><td>gateway</td></tr><tr><td>lab-pi</td><td>OFFLINE</td><td>admin</td></tr></table></article>
+<article><header><div><small>ROLES</small><h2>Permissions</h2></div><button>Add</button></header><div class="role"><b>sensor</b><span>publish: edge/+/telemetry</span></div><div class="role"><b>gateway</b><span>publish + subscribe: edge/#</span></div><div class="role"><b>admin</b><span>full broker access</span></div></article>
+<article><header><div><small>POLICY</small><h2>Rate limits</h2></div></header><div class="role"><b>esp32-01</b><span>20 msg/s</span><button>Edit</button></div><div class="role"><b>gateway-01</b><span>200 msg/s</span><button>Edit</button></div><div class="note">Rate limiting is shown as a future policy layer; enforcement will be implemented only after we establish the broker's native capabilities.</div></article></div>
+</section>
+
+<section class="view" id="config"><div class="head"><div><small>BROKER / CONFIGURATION</small><h1>Configuration</h1><p>Structured settings are safer than exposing the raw config file.</p></div><button class="primary" data-action="reload">Reload configuration</button></div>
+<div class="cols3"><article><header><div><small>LISTENER</small><h2>Network</h2></div></header><label>Port<input value="1883"></label><label>Bind address<input value="0.0.0.0"></label><label>Protocol<select><option>MQTT</option><option>MQTT over TLS</option></select></label></article>
+<article><header><div><small>LIMITS</small><h2>Broker limits</h2></div></header><label>Maximum connections<input value="1000"></label><label>Maximum packet size<input value="268435456"></label><label>Persistence<select><option>Enabled</option><option>Disabled</option></select></label></article>
+<article><header><div><small>FILES</small><h2>Paths</h2></div></header><label>Config<input value="C:\mosquitto\mosquitto.conf"></label><label>Password file<input value="C:\mosquitto\passwd"></label><button>Validate configuration</button></article></div>
+</section>
+
+<section class="view" id="telemetry"><div class="head"><div><small>OBSERVABILITY / $SYS</small><h1>Broker telemetry</h1><p>Grouped Mosquitto $SYS telemetry. This page is designed for the future <code>mosquitto-sys</code> library.</p></div><span class="tag">SIMULATED</span></div>
+<div class="cards four"><div class="tall"><small>CLIENTS</small><b>24</b><span>7 persistent · 3 expired · peak 28</span></div><div class="tall"><small>TRAFFIC</small><b>1.28K</b><span>31.8 KB/s RX · 20.6 KB/s TX</span></div><div class="tall"><small>MQTT PACKETS</small><b>842K</b><span>PUBLISH RX 612K · TX 230K · SUBSCRIBE 3.2K</span></div><div class="tall"><small>STORAGE</small><b>18.4 MB</b><span>retained 126 · heap 14.1 MB</span></div></div>
+<div class="cols2"><article><header><div><small>LOAD</small><h2>1 / 5 / 15 minute rates</h2></div></header><div class="rates"><p>Connections <b>2.1/m · 1.7/m · 1.4/m</b></p><p>Messages received <b>1,284/s · 1,173/s · 1,021/s</b></p><p>Publishes received <b>1,140/s · 1,038/s · 904/s</b></p><p>Bytes received <b>31.8K/s · 29.4K/s · 25.9K/s</b></p></div></article>
+<article><header><div><small>BRIDGES</small><h2>Bridge state</h2></div></header><div class="bridge"><b>cloud-gateway</b><span class="tag">CONNECTED</span></div><div class="bridge"><b>backup-node</b><span class="tag warn">DISCONNECTED</span></div></article></div>
+</section>
+
+<section class="view" id="node"><div class="head"><div><small>EDGE NODE / LINUX</small><h1>Node health</h1><p>Signals outside Mosquitto's $SYS view. Reserved for the future eBPF/Linux observer.</p></div><span class="tag">eBPF LATER</span></div>
+<div class="cards four"><div class="tall"><small>MOSQUITTO CPU</small><b>11.8%</b><span>process</span><div class="meter"><i style="width:12%"></i></div></div><div class="tall"><small>MOSQUITTO RSS</small><b>42.1 MB</b><span>resident memory</span><div class="meter"><i style="width:32%"></i></div></div><div class="tall"><small>TCP RETRANS</small><b>0.07%</b><span>network health</span><span class="tag">NORMAL</span></div><div class="tall"><small>PACKET DROPS</small><b>2</b><span>interface rx/tx</span><span class="tag">LOW</span></div></div>
+<div class="cols2"><article><header><div><small>PROCESS</small><h2>Linux process signals</h2></div></header><div class="kv"><span>CPU</span><b>11.8%</b></div><div class="kv"><span>RSS</span><b>42.1 MB</b></div><div class="kv"><span>Threads</span><b>8</b></div><div class="kv"><span>Context switches</span><b>3,812/s</b></div></article><article><header><div><small>NETWORK</small><h2>Kernel-level signals</h2></div></header><div class="kv"><span>TCP retransmissions</span><b>7 / 10s</b></div><div class="kv"><span>Connection resets</span><b>1 / 10s</b></div><div class="kv"><span>RX/TX drops</span><b>1 / 1</b></div><div class="note">These signals explain node/network conditions the broker cannot see by itself.</div></article></div>
+</section>
+</main>
+<footer>EDGE MQTT CONTROL · FRONTEND PROTOTYPE · BROKER TELEMETRY: SIMULATED · CONTROL API: NOT CONNECTED</footer>
+</div><div id="toast"></div><script src="js/app.js"></script></body></html>
